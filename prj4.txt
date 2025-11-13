@@ -1,0 +1,49 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import '../models/expense.dart';
+
+class ExpenseChart extends StatelessWidget {
+  final List<Expense> expenses;
+  const ExpenseChart({super.key, required this.expenses});
+
+  @override
+  Widget build(BuildContext context) {
+    Map<String, double> dailyTotals = {};
+    for (var e in expenses) {
+      final date = e.date.toString().split(' ')[0];
+      dailyTotals[date] = (dailyTotals[date] ?? 0) + e.amount;
+    }
+
+    final barData = dailyTotals.entries.toList();
+
+    return SizedBox(
+      height: 200,
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: BarChart(
+          BarChartData(
+            titlesData: FlTitlesData(show: false),
+            borderData: FlBorderData(show: false),
+            barGroups: barData
+                .asMap()
+                .entries
+                .map(
+                  (e) => BarChartGroupData(
+                    x: e.key,
+                    barRods: [
+                      BarChartRodData(
+                        toY: e.value.value,
+                        width: 18,
+                        borderRadius: BorderRadius.circular(5),
+                        color: Colors.deepPurple,
+                      )
+                    ],
+                  ),
+                )
+                .toList(),
+          ),
+        ),
+      ),
+    );
+  }
+}
